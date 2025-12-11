@@ -1,0 +1,91 @@
+import java.util.Scanner;
+
+public class PolyTrackSimulator {
+
+    // --- Game State Variables ---
+    private static int carPosition = 5; // Simulates the car's horizontal position (out of 10)
+    private static int trackSpeed = 200; // Delay in milliseconds for the loop (higher is slower)
+    private static boolean isRunning = true;
+
+    // --- Main Game Loop ---
+    public static void main(String[] args) {
+        System.out.println("--- PolyTrack Console Simulator ---");
+        System.out.println("Use 'A' to move left, 'D' to move right, 'Q' to quit.");
+
+        // Start input thread to listen for key presses
+        Thread inputThread = new Thread(PolyTrackSimulator::handleInput);
+        inputThread.start();
+
+        // Game loop
+        while (isRunning) {
+            updateGame();
+            renderTrack();
+            
+            try {
+                Thread.sleep(trackSpeed);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+
+        System.out.println("\nGame Over. Thanks for playing!");
+    }
+
+    // --- Update Logic ---
+    private static void updateGame() {
+        // In a real game, this is where physics, collisions, and movement logic would go.
+        // For this simulator, we just ensure the position stays within bounds.
+        carPosition = Math.max(1, Math.min(10, carPosition));
+    }
+
+    // --- Rendering (Console Graphics) ---
+    private static void renderTrack() {
+        // Clear the console (basic attempt, may not work on all terminals)
+        System.out.print("\033[H\033[2J");  
+        System.out.flush();
+
+        String trackLine = "";
+        for (int i = 1; i <= 10; i++) {
+            if (i == carPosition) {
+                trackLine += "🚗"; // Car/Player
+            } else if (i == 1 || i == 10) {
+                trackLine += "|"; // Track Edge
+            } else {
+                trackLine += " "; // Road
+            }
+        }
+        
+        // Simulate a few lines of track scrolling past
+        System.out.println("  --------------------");
+        System.out.println("  |                  |");
+        System.out.println("  |                  |");
+        System.out.println("  |  " + trackLine + "  |"); // Player view is here
+        System.out.println("  |                  |");
+        System.out.println("  --------------------");
+        System.out.println("Current Position: " + carPosition);
+    }
+
+    // --- Input Handling ---
+    private static void handleInput() {
+        Scanner scanner = new Scanner(System.in);
+        while (isRunning) {
+            String input = scanner.nextLine().trim().toUpperCase();
+            
+            switch (input) {
+                case "A":
+                    carPosition--; // Move Left
+                    break;
+                case "D":
+                    carPosition++; // Move Right
+                    break;
+                case "Q":
+                    isRunning = false; // Quit the game
+                    break;
+                default:
+                    System.out.println("Invalid input. Use A, D, or Q.");
+                    break;
+            }
+        }
+        scanner.close();
+    }
+}
